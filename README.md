@@ -38,3 +38,5 @@ A complete web application built with Flask and MongoDB to manage student attend
 - `routes/`: Flask blueprints for different modules.
 - `templates/`: Jinja2 HTML templates.
 - `static/`: CSS, JS, and uploaded files.
+
+  #USER ID=sachinLabs14
