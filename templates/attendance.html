@@ -1,0 +1,112 @@
+p{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Mark Attendance</h5>
+            </div>
+            <div class="card-body">
+                <form id="attendance-form" class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" name="date" required id="att-date">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Subject Name</label>
+                        <input type="text" class="form-control" name="subject_name" required id="att-subject">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Class Timing</label>
+                        <input type="text" class="form-control" placeholder="e.g., 09:00 AM - 10:00 AM" name="class_timing" required id="att-timing">
+                    </div>
+                </form>
+
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Student Name</th>
+                                <th>ID</th>
+                                <th>Actions</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in students %}
+                            <tr>
+                                <td>{{ s.full_name }}</td>
+                                <td>{{ s._id }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-sm btn-outline-success mark-btn" data-id="{{ s._id }}" data-status="Present">Present</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger mark-btn" data-id="{{ s._id }}" data-status="Absent">Absent</button>
+                                    </div>
+                                </td>
+                                <td id="status-{{ s._id }}" class="text-muted">Not marked</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No students found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.mark-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const studentId = this.getAttribute('data-id');
+            const status = this.getAttribute('data-status');
+            const date = document.getElementById('att-date').value;
+            const subject = document.getElementById('att-subject').value;
+            const timing = document.getElementById('att-timing').value;
+
+            if (!date || !subject || !timing) {
+                alert('Please fill Date, Subject, and Timing first!');
+                return;
+            }
+
+            fetch("{{ url_for('attendance.mark_attendance') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    student_id: studentId,
+                    date: date,
+                    subject_name: subject,
+                    class_timing: timing,
+                    status: status
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const statusTd = document.getElementById('status-' + studentId);
+                if (data.success) {
+                    statusTd.innerHTML = `<span class="badge bg-${status === 'Present' ? 'success' : 'danger'}">${status}</span>`;
+                    statusTd.classList.remove('text-muted');
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Something went wrong!');
+            });
+        });
+    });
+
+    // Set default date to today
+    window.onload = function() {
+        var today = new Date().toISOString().split('T')[0];
+        document.getElementById('att-date').value = today;
+    };
+</script>
+{% endblock %}

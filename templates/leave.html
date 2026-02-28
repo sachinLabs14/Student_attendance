@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Submit Leave Request</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('leave.submit_leave') }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Student</label>
+                        <select class="form-select" name="student_id" required>
+                            <option value="">Select Student</option>
+                            {% for s in students %}
+                            <option value="{{ s._id }}">{{ s.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Absent Date</label>
+                        <input type="date" class="form-control" name="absent_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reason</label>
+                        <textarea class="form-control" name="reason" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Upload Document (PDF/JPG/PNG)</label>
+                        <input type="file" class="form-control" name="document" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Leave Applications</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Date</th>
+                                <th>Reason</th>
+                                <th>Document</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in leaves %}
+                            <tr>
+                                <td>{{ l.student_name }}</td>
+                                <td>{{ l.absent_date }}</td>
+                                <td>{{ l.reason }}</td>
+                                <td>
+                                    {% if l.document_path %}
+                                    <a href="{{ url_for('static', filename=l.document_path.replace('static/', '')) }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">No doc</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if l.status == 'Pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif l.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if l.status == 'Pending' %}
+                                    <div class="btn-group btn-group-sm">
+                                        <form action="{{ url_for('leave.update_leave_status', id=l._id) }}" method="POST">
+                                            <input type="hidden" name="status" value="Approved">
+                                            <button type="submit" class="btn btn-success me-1">Approve</button>
+                                        </form>
+                                        <form action="{{ url_for('leave.update_leave_status', id=l._id) }}" method="POST">
+                                            <input type="hidden" name="status" value="Rejected">
+                                            <button type="submit" class="btn btn-danger">Reject</button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted small">Processed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No leave requests</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

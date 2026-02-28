@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Students List</h5>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                    <i class="fas fa-plus me-2"></i>Add Student
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Name</th>
+                                <th>ID</th>
+                                <th>Department</th>
+                                <th>Class</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in students %}
+                            <tr>
+                                <td>
+                                    {% if s.photo_path %}
+                                    <img src="{{ url_for('static', filename=s.photo_path.replace('static/', '')) }}" alt="Photo" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                                    {% else %}
+                                    <img src="https://via.placeholder.com/40" alt="No Photo" class="rounded-circle">
+                                    {% endif %}
+                                </td>
+                                <td>{{ s.full_name }}</td>
+                                <td>{{ s._id }}</td>
+                                <td>{{ s.department }}</td>
+                                <td>{{ s.class_name }} - {{ s.section }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-info" onclick="editStudent('{{ s._id }}', '{{ s.full_name }}', '{{ s.phone }}', '{{ s.address }}', '{{ s.department }}', '{{ s.class_name }}', '{{ s.section }}', '{{ s.semester }}')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ url_for('students.delete_student', id=s._id) }}" method="POST" onsubmit="return confirm('Delete this student?')" style="display:inline;">
+                                            <button type="submit" class="btn btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No students found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Add New Student</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm" action="{{ url_for('students.add_student') }}" method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="full_name" required id="full_name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" name="phone" required id="phone">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Department</label>
+                            <input type="text" class="form-control" name="department" required id="department">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Class</label>
+                            <input type="text" class="form-control" name="class_name" required id="class_name">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Section</label>
+                            <input type="text" class="form-control" name="section" required id="section">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Semester</label>
+                            <input type="text" class="form-control" name="semester" required id="semester">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Photo Upload</label>
+                            <input type="file" class="form-control" name="photo" accept=".jpg,.jpeg,.png">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2" required id="address"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn">Save Student</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editStudent(id, name, phone, address, dept, className, section, semester) {
+        document.getElementById('modalTitle').innerText = 'Edit Student';
+        document.getElementById('saveBtn').innerText = 'Update Student';
+        document.getElementById('studentForm').action = "/students/edit/" + id;
+        
+        document.getElementById('full_name').value = name;
+        document.getElementById('phone').value = phone;
+        document.getElementById('address').value = address;
+        document.getElementById('department').value = dept;
+        document.getElementById('class_name').value = className;
+        document.getElementById('section').value = section;
+        document.getElementById('semester').value = semester;
+        
+        var modal = new bootstrap.Modal(document.getElementById('addStudentModal'));
+        modal.show();
+    }
+    
+    // Reset modal on close
+    document.getElementById('addStudentModal').addEventListener('hidden.bs.modal', function () {
+        document.getElementById('modalTitle').innerText = 'Add New Student';
+        document.getElementById('saveBtn').innerText = 'Save Student';
+        document.getElementById('studentForm').action = "{{ url_for('students.add_student') }}";
+        document.getElementById('studentForm').reset();
+    });
+</script>
+{% endblock %}
